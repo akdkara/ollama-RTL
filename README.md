@@ -1,3 +1,88 @@
+# Ollama with right-to-left (RTL) support
+
+This is the official [Ollama](https://github.com/ollama/ollama) with one change: the desktop chat app lays out **Arabic, Persian, Urdu, Hebrew** and other right-to-left languages right-to-left.
+
+- Each paragraph, heading, list, quote and table follows its own language, so a reply that mixes English and Arabic reads correctly.
+- Code and math stay left-to-right.
+- Your messages and the input box follow your language too.
+
+The change has been proposed to Ollama itself (see [issue #16940](https://github.com/ollama/ollama/issues/16940)). Until it's accepted, you can install this version **alongside** the official Ollama.
+
+| Platform | Status |
+|---|---|
+| Windows | Tested |
+| macOS | Same build steps as Ollama's developer docs; not tested yet |
+| Linux | Ollama has no desktop app on Linux, so there's nothing to install |
+| Android / iOS | Ollama has no official mobile app |
+
+## How it works alongside the official Ollama
+
+- **Keep the official Ollama installed.** It provides the engine that runs your models, plus the `ollama` command. This fork only rebuilds the desktop app.
+- **Your models, chats and settings are shared** between both apps.
+- **Run one app at a time.** Quit the official app before starting this one. To go back, quit this one and open the official app as usual.
+
+## Install on Windows
+
+**1. Install these once:**
+- [Official Ollama](https://ollama.com/download/OllamaSetup.exe)
+- [Go](https://go.dev/dl/)
+- [Node.js LTS](https://nodejs.org/)
+- [Git](https://git-scm.com/download/win)
+- [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw/releases): download the `ucrt-x86_64` zip, extract it, and add its `bin` folder to your PATH.
+
+With winget, that's: `winget install Ollama.Ollama GoLang.Go OpenJS.NodeJS.LTS Git.Git MartinStorsjo.LLVM-MinGW.UCRT`
+
+**2. Open a new Command Prompt and build:**
+
+```
+git clone https://github.com/akdkara/ollama-RTL.git
+cd ollama-RTL\app\ui\app
+npm install
+npm run build
+cd ..\..\..
+set CGO_ENABLED=1
+go build -trimpath -ldflags "-s -w -H windowsgui" -o "Ollama RTL.exe" ./app/cmd/app
+```
+
+**3. Run it:** quit the official app (right-click the llama icon near the clock, then **Quit Ollama**). Then double-click `Ollama RTL.exe` in the `ollama-RTL` folder. You can right-click it and choose **Send to > Desktop** to make a shortcut.
+
+## Install on macOS
+
+**1. Install these once:**
+- [Official Ollama](https://ollama.com/download/Ollama.dmg). Open it once and accept when it offers to install the `ollama` command.
+- Apple's compiler: `xcode-select --install`
+- [Go](https://go.dev/dl/), [Node.js LTS](https://nodejs.org/) and Git (included with the Xcode tools)
+
+With Homebrew, that's: `brew install --cask ollama` and `brew install go node`
+
+**2. Open Terminal and build:**
+
+```shell
+git clone https://github.com/akdkara/ollama-RTL.git
+cd ollama-RTL/app/ui/app
+npm install
+npm run build
+cd ../../..
+CGO_ENABLED=1 go build -trimpath -ldflags "-s -w" -o ollama-rtl-app ./app/cmd/app
+```
+
+**3. Run it:** quit the official app (llama icon in the menu bar, then **Quit Ollama**), then run `./ollama-rtl-app` from the `ollama-RTL` folder.
+
+If it can't find Ollama, run this first: `export PATH="/Applications/Ollama.app/Contents/Resources:$PATH"`
+
+## Updates
+
+- **This build reports version 0.0.0, so it will offer official Ollama updates.** Installing them updates the official Ollama (the engine), not this fork. If you'd rather not see them, turn off **Settings > Auto-download updates**. That setting is shared with the official app.
+- **To update this fork:** run `git pull` in the `ollama-RTL` folder, then repeat the build steps.
+
+## Uninstall
+
+Delete the `ollama-RTL` folder. The official Ollama isn't affected.
+
+---
+
+*Everything below is the original Ollama README.*
+
 <p align="center">
   <a href="https://ollama.com">
     <img src="https://github.com/ollama/ollama/assets/3325447/0d0b44e2-8f4a-4e99-9b52-a5c1c741c8f7" alt="ollama" width="200"/>
